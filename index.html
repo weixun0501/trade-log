@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#FBF0E1">
+<title>接刀紙上交易</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#FBF0E1;--surface:#FFFCF7;--surface2:#F6E9D6;--line:#E4D2B8;
+--ink:#3B2E23;--muted:#93816C;--amber:#D18700;--teal:#2C7A58;--rose:#C0512F}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;padding:0 0 90px}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+header{padding:22px 0 14px}
+h1{font-size:19px;font-weight:700;margin:0}
+.sub{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.04em}
+.stats{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+.sg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.lab{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.val{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;margin-top:2px}
+.base{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted)}
+.pos{color:var(--teal)}.neg{color:var(--rose)}
+.prog{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.sect{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:20px 0 9px;font-weight:600;display:flex;align-items:center;gap:8px}
+.sect::after{content:'';flex:1;height:1px;background:var(--line)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:9px}
+.card.open{border-color:rgba(209,135,0,.4)}
+.card.due{border-color:var(--amber);background:var(--surface2)}
+.crow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sym{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px}
+.drop{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--rose)}
+.meta{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:7px;line-height:1.75}
+.meta b{color:var(--ink);font-weight:500}
+.ret{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:600}
+.bar{height:3px;background:var(--line);border-radius:2px;margin-top:11px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber)}
+.cd{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--amber);margin-top:7px;display:flex;justify-content:space-between;align-items:center}
+.cd.ready{color:var(--teal)}
+button{font-family:inherit;font-size:14px;border:none}
+.btn{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 13px;font-weight:500}
+.btn.go{background:var(--teal);color:#FFFCF7;border-color:var(--teal);font-weight:600}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.btn:active{opacity:.72}
+.row{display:flex;gap:8px;margin-top:11px}
+.row .btn{flex:1}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--teal);color:#FFFCF7;font-weight:700;border-radius:999px;padding:14px 30px;box-shadow:0 5px 18px rgba(59,46,35,.24);z-index:40}
+.sheet{position:fixed;inset:0;background:rgba(59,46,35,.42);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.panel{background:var(--surface);width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px 16px 26px;box-shadow:0 -8px 30px rgba(59,46,35,.16)}
+.panel h2{font-size:16px;margin:0 0 4px}
+.hint{font-size:11.5px;color:var(--muted);margin:0 0 16px;line-height:1.6}
+label{display:block;font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:14px 0 6px;font-weight:600}
+input,textarea{width:100%;background:var(--ground);border:1px solid var(--line);border-radius:9px;padding:12px;color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:16px}
+input:focus,textarea:focus{outline:none;border-color:var(--teal)}
+.pills{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px}
+.pill{background:var(--ground);border:1px solid var(--line);border-radius:9px;padding:11px 4px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted);text-align:center}
+.pill.on{background:var(--teal);color:#FFFCF7;border-color:var(--teal);font-weight:600}
+.calc{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);margin-top:8px}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+.rules{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:20px;font-size:12px;color:var(--muted);line-height:1.85}
+.rules b{color:var(--ink);font-weight:600}
+.warn{background:#FDECE4;border:1px solid var(--rose);color:var(--rose);border-radius:9px;padding:10px;font-size:12px;margin-top:12px;line-height:1.6}
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:9px;font-size:13px;z-index:80;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>接刀紙上交易</h1>
+<div class="sub">LIQUIDATION MEAN-REVERSION · PAPER · 1x · NO STOP</div></header>
+
+<div class="stats">
+<div class="sg">
+<div><div class="lab">筆數</div><div class="val" id="s-n">0</div><div class="base">目標 ~58/年</div></div>
+<div><div class="lab">勝率</div><div class="val" id="s-wr">—</div><div class="base">回測 63.5%</div></div>
+<div><div class="lab">累計</div><div class="val" id="s-cum">—</div><div class="base">1/4 部位</div></div>
+</div>
+<div class="prog"><span id="s-avg">平均 —</span><span id="s-dd">最大回撤 —</span></div>
+</div>
+
+<div id="open-wrap"></div><div id="done-wrap"></div>
+
+<div class="row" style="margin-top:18px">
+<button class="btn ghost sm" id="b-report">統計報告</button>
+<button class="btn ghost sm" id="b-backup">備份</button>
+<button class="btn ghost sm" id="b-restore">還原</button>
+</div>
+
+<div class="rules"><b>規則</b><br>
+做多 · 1 倍槓桿 · 無停損 · 每筆 1/4 資金<br>
+出場：訊號後 73 小時，時間到就走<br>
+同一幣 72 小時內只記第一次<br>
+價格看 <b>Bybit</b>（通知信是 OKX 報價，僅供參考）
+<div class="warn">資料存在這支手機的瀏覽器裡。清除瀏覽資料會一併刪掉，請每個月按一次「備份」把資料複製到記事本或 LINE 給自己。</div>
+</div>
+</div>
+
+<button class="fab" id="fab">＋ 記錄訊號</button>
+
+<div class="sheet" id="sh-add"><div class="panel">
+<h2>記錄新訊號</h2>
+<p class="hint">收到通知信後填寫。進場價請看 Bybit 當下市價。</p>
+<label>幣種</label><div class="pills" id="pills"></div>
+<label>訊號跌幅 %（負數）</label><input id="f-drop" placeholder="-6.12">
+<label>進場價（Bybit）</label><input id="f-entry" inputmode="decimal" placeholder="71.4">
+<label>訊號 K 棒時間（台灣）</label><input id="f-bar" type="datetime-local">
+<div class="calc" id="c-exit">出場時間：—</div>
+<div class="row"><button class="btn ghost" data-x>取消</button><button class="btn go" id="b-save">儲存</button></div>
+</div></div>
+
+<div class="sheet" id="sh-set"><div class="panel">
+<h2 id="t-set">結算</h2><p class="hint" id="h-set"></p>
+<label>出場價（Bybit）</label><input id="f-exit" inputmode="decimal" placeholder="74.8">
+<label>期間最低價（大概就好）</label><input id="f-low" inputmode="decimal" placeholder="69.2">
+<div class="calc" id="c-ret">報酬：—</div>
+<div class="row"><button class="btn ghost" data-x>取消</button><button class="btn go" id="b-set">結算</button></div>
+<div class="row"><button class="btn ghost sm" id="b-del">刪除這筆</button></div>
+</div></div>
+
+<div class="sheet" id="sh-txt"><div class="panel">
+<h2 id="t-txt"></h2><p class="hint" id="h-txt"></p>
+<textarea id="f-txt" rows="10"></textarea>
+<div class="row"><button class="btn ghost" data-x>關閉</button><button class="btn go" id="b-txt">確定</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='paperTrades_v1',COINS=['BTC','ETH','SOL','XRP'],COST=.0015,HOLD=73;
+let T=[],pick='BTC',sid=null,txtMode='';
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const fmt=n=>(n>=0?'+':'')+n.toFixed(2)+'%';
+const st=i=>{const d=new Date(i);return(d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1900)}
+function load(){try{T=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){T=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){toast('儲存失敗')}}
+
+function render(){
+ const now=Date.now();
+ const op=T.filter(t=>t.exitPrice==null).sort((a,b)=>new Date(a.exitAt)-new Date(b.exitAt));
+ const dn=T.filter(t=>t.exitPrice!=null).sort((a,b)=>new Date(b.barAt)-new Date(a.barAt));
+ let h='';
+ if(op.length){h+='<div class="sect">持倉中 '+op.length+'</div>';
+  op.forEach(t=>{const s=new Date(t.barAt).getTime(),e=new Date(t.exitAt).getTime();
+   const p=Math.max(0,Math.min(100,(now-s)/(e-s)*100)),L=e-now,r=L<=0;
+   const lh=Math.floor(Math.abs(L)/36e5),lm=Math.floor(Math.abs(L)%36e5/6e4);
+   h+='<div class="card open'+(r?' due':'')+'"><div class="crow"><span class="sym">'+t.coin+
+   '</span><span class="drop">'+t.drop.toFixed(2)+'%</span></div>'+
+   '<div class="meta">進場 <b>'+t.entry+'</b> · '+st(t.barAt)+'</div>'+
+   '<div class="bar"><i style="width:'+p+'%"></i></div>'+
+   '<div class="cd'+(r?' ready':'')+'"><span>'+(r?'可出場 · '+st(t.exitAt):'剩 '+lh+'h '+lm+'m')+
+   '</span><button class="btn go sm" data-s="'+t.id+'">'+(r?'填出場價':'提前結算')+'</button></div></div>'})}
+ $('#open-wrap').innerHTML=h;
+ let d='';
+ if(dn.length){d+='<div class="sect">已結算 '+dn.length+'</div>';
+  dn.forEach(t=>{d+='<div class="card"><div class="crow"><span class="sym">'+t.coin+
+   '</span><span class="ret '+(t.ret>=0?'pos':'neg')+'">'+fmt(t.ret*100)+'</span></div>'+
+   '<div class="meta">'+t.entry+' → '+t.exitPrice+
+   (t.low!=null?' · 最低 '+t.low+' ('+fmt((t.low/t.entry-1)*100)+')':'')+
+   '<br>'+st(t.barAt)+' · 訊號 '+t.drop.toFixed(2)+'%</div>'+
+   '<div class="row"><button class="btn ghost sm" data-s="'+t.id+'" style="flex:0 0 auto">修改</button></div></div>'})}
+ if(!op.length&&!dn.length)d='<div class="empty">還沒有記錄。<br>收到訊號通知信後，按下方按鈕新增。</div>';
+ $('#done-wrap').innerHTML=d;
+ stats(dn);
+ setTimeout(()=>{if(document.querySelector('.card.open'))render()},60000);
+}
+function stats(dn){
+ $('#s-n').textContent=T.length;
+ if(!dn.length){$('#s-wr').textContent='—';$('#s-cum').textContent='—';
+  $('#s-avg').textContent='平均 —';$('#s-dd').textContent='最大回撤 —';return}
+ const rs=dn.map(t=>t.ret),wr=rs.filter(r=>r>0).length/rs.length*100;
+ const avg=rs.reduce((a,b)=>a+b,0)/rs.length*100;
+ const sq=[...dn].sort((a,b)=>new Date(a.barAt)-new Date(b.barAt));
+ let eq=1,pk=1,dd=0;sq.forEach(t=>{eq+=t.ret/4;pk=Math.max(pk,eq);dd=Math.min(dd,eq/pk-1)});
+ const w=$('#s-wr'),c=$('#s-cum');
+ w.textContent=wr.toFixed(0)+'%';w.className='val '+(wr>=63.5?'pos':'neg');
+ c.textContent=fmt((eq-1)*100);c.className='val '+(eq>=1?'pos':'neg');
+ $('#s-avg').textContent='平均 '+fmt(avg);
+ $('#s-dd').textContent='最大回撤 '+(dd*100).toFixed(1)+'%';
+}
+function pills(){$('#pills').innerHTML=COINS.map(c=>'<div class="pill'+(c===pick?' on':'')+'" data-c="'+c+'">'+c+'</div>').join('')}
+$('#pills').onclick=e=>{const p=e.target.closest('[data-c]');if(p){pick=p.dataset.c;pills()}};
+function ue(){const v=$('#f-bar').value;if(!v){$('#c-exit').textContent='出場時間：—';return}
+ const d=new Date(v);d.setHours(d.getHours()+HOLD);
+ $('#c-exit').textContent='出場時間：'+st(d)}
+$('#f-bar').onchange=ue;
+$('#fab').onclick=()=>{pick='BTC';pills();$('#f-drop').value='';$('#f-entry').value='';
+ const n=new Date();n.setMinutes(0,0,0);
+ $('#f-bar').value=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())+'T'+pad(n.getHours())+':00';
+ ue();$('#sh-add').classList.add('on')};
+$('#b-save').onclick=()=>{
+ const d=parseFloat($('#f-drop').value),e=parseFloat($('#f-entry').value),b=$('#f-bar').value;
+ if(isNaN(d)||isNaN(e)||!b||e<=0){toast('請填完三個欄位');return}
+ const x=new Date(b);x.setHours(x.getHours()+HOLD);
+ T.push({id:Date.now()+'',coin:pick,drop:d,entry:e,barAt:new Date(b).toISOString(),
+  exitAt:x.toISOString(),exitPrice:null,low:null,ret:null});
+ save();close_();render();toast(pick+' 已記錄')};
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;
+ sid=b.dataset.s;const t=T.find(x=>x.id===sid);if(!t)return;
+ $('#t-set').textContent=t.coin+' 結算';
+ $('#h-set').textContent='進場 '+t.entry+' · 應出場 '+st(t.exitAt);
+ $('#f-exit').value=t.exitPrice??'';$('#f-low').value=t.low??'';ur();
+ $('#sh-set').classList.add('on')});
+function ur(){const t=T.find(x=>x.id===sid),e=parseFloat($('#f-exit').value);
+ if(!t||isNaN(e)){$('#c-ret').textContent='報酬：—';return}
+ const r=(e-t.entry)/t.entry-COST;
+ $('#c-ret').innerHTML='報酬：<span class="'+(r>=0?'pos':'neg')+'">'+fmt(r*100)+'</span>（已扣 0.15%）'}
+$('#f-exit').oninput=ur;
+$('#b-set').onclick=()=>{const t=T.find(x=>x.id===sid),e=parseFloat($('#f-exit').value),l=parseFloat($('#f-low').value);
+ if(!t||isNaN(e)){toast('請填出場價');return}
+ t.exitPrice=e;t.low=isNaN(l)?null:l;t.ret=(e-t.entry)/t.entry-COST;
+ save();close_();render();toast('已結算 '+fmt(t.ret*100))};
+$('#b-del').onclick=()=>{T=T.filter(x=>x.id!==sid);save();close_();render();toast('已刪除')};
+function close_(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'))}
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=close_);
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)close_()}));
+
+function openTxt(mode,title,hint,val){txtMode=mode;$('#t-txt').textContent=title;
+ $('#h-txt').textContent=hint;$('#f-txt').value=val;$('#sh-txt').classList.add('on')}
+$('#b-txt').onclick=()=>{
+ if(txtMode==='restore'){
+  try{const a=JSON.parse($('#f-txt').value);
+   if(!Array.isArray(a))throw 0;
+   T=a;save();close_();render();toast('已還原 '+a.length+' 筆')}
+  catch(e){toast('格式不對，請貼完整備份')}
+ }else{
+  const ta=$('#f-txt');ta.select();
+  try{document.execCommand('copy');toast('已複製')}catch(e){toast('請長按選取複製')}
+ }};
+$('#b-backup').onclick=()=>openTxt('copy','備份資料',
+ '按「確定」複製全部內容，貼到記事本或傳給自己保存。',JSON.stringify(T));
+$('#b-restore').onclick=()=>openTxt('restore','還原資料',
+ '貼上先前備份的內容，按確定。目前資料會被完全覆蓋。','');
+$('#b-report').onclick=()=>{
+ const dn=T.filter(t=>t.exitPrice!=null);
+ if(!dn.length){toast('還沒有已結算的交易');return}
+ const rs=dn.map(t=>t.ret),wr=rs.filter(r=>r>0).length/rs.length*100;
+ const avg=rs.reduce((a,b)=>a+b,0)/rs.length*100;
+ const sq=[...dn].sort((a,b)=>new Date(a.barAt)-new Date(b.barAt));
+ let eq=1,pk=1,dd=0;sq.forEach(t=>{eq+=t.ret/4;pk=Math.max(pk,eq);dd=Math.min(dd,eq/pk-1)});
+ const dy=Math.max(1,(Date.now()-new Date(sq[0].barAt))/864e5);
+ const bc=COINS.map(c=>{const s=dn.filter(t=>t.coin===c);if(!s.length)return null;
+  return '  '+c+'  '+s.length+' 筆 · 勝率 '+(s.filter(t=>t.ret>0).length/s.length*100).toFixed(0)+
+  '% · 平均 '+fmt(s.reduce((a,b)=>a+b.ret,0)/s.length*100)}).filter(Boolean).join('\n');
+ const lo=dn.filter(t=>t.low!=null).map(t=>(t.low/t.entry-1)*100).sort((a,b)=>a-b);
+ const ll=lo.length?'持有期間最低點：中位數 '+lo[Math.floor(lo.length/2)].toFixed(2)+
+  '% · 最深 '+lo[0].toFixed(2)+'%（回測中位數 -4.25%）':'持有期間最低點：尚未記錄';
+ openTxt('copy','統計報告','按「確定」複製，可貼到 Word。',
+`接刀紙上交易 · 統計報告
+產出：${new Date().toLocaleString('zh-TW')}
+期間：${Math.round(dy)} 天（已結算 ${dn.length} 筆，持倉中 ${T.length-dn.length} 筆）
+
+【整體】
+勝率      ${wr.toFixed(1)}%   （回測 63.5%）
+單筆平均  ${fmt(avg)}
+累計報酬  ${fmt((eq-1)*100)}  （固定金額、每筆 1/4 部位）
+最大回撤  ${(dd*100).toFixed(1)}%  （回測 -8.4%）
+交易頻率  ${(dn.length/dy*365).toFixed(0)} 次/年（回測 ~58）
+
+【分幣種】
+${bc}
+
+【風險】
+${ll}
+最差單筆：${fmt(Math.min(...rs)*100)}（回測出場時最差 -21.67%）
+
+【規則】做多 · 1x · 無停損 · 訊號後 73 小時出場 · 每筆 1/4 資金`)};
+
+pills();load();render();
+</script>
+</body>
+</html>
